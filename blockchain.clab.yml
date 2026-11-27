@@ -1,0 +1,38 @@
+
+name: blockchain-auth
+
+topology:
+  nodes:
+    gateway:
+      kind: linux
+      image: alpine:3.20
+      exec:
+        - ip addr add 10.10.1.1/24 dev eth1
+        - ip addr add 10.10.2.1/24 dev eth2
+        - ip addr add 10.10.3.1/24 dev eth3
+
+    device1:
+      kind: linux
+      image: alpine:3.20
+      exec:
+        - ip addr add 10.10.1.2/24 dev eth1
+
+    device2:
+      kind: linux
+      image: alpine:3.20
+      exec:
+        - ip addr add 10.10.2.2/24 dev eth1
+
+    blockchain:
+      kind: linux
+      image: ghcr.io/foundry-rs/foundry:latest
+      user: "0:0"
+      cmd: anvil
+      env:
+        ANVIL_IP_ADDR: "0.0.0.0"
+
+  links:
+    - endpoints: ["gateway:eth1", "device1:eth1"]
+    - endpoints: ["gateway:eth2", "device2:eth1"]
+    - endpoints: ["gateway:eth3", "blockchain:eth1"]
+

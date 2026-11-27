@@ -4,7 +4,7 @@ set -euo pipefail
 
 PROJECT="$HOME/blockchain-wireless"
 AUTH_DIR="$PROJECT/secure-iot-framework-with-blockchain/wireless-auth"
-TOPO="$PROJECT/blockchain.clab.yml"
+TOPO="$AUTH_DIR/../blockchain.clab.yml"
 
 BLOCKCHAIN="clab-blockchain-auth-blockchain"
 GATEWAY="clab-blockchain-auth-gateway"
