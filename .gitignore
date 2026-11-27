@@ -1,0 +1,28 @@
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Foundry generated files
+/cache/
+/out/
+
+# Local authentication credentials
+/wireless-auth/wallets/
+
+# Blockchain state backups
+/wireless-auth/backups/
+
+# Local secrets
+.env
+.env.*
+*.pem
+*.key
+
+# Logs and temporary files
+*.log
+*.tmp
+
+/wireless-auth/gateway_auth_backup.py
