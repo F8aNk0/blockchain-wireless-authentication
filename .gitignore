@@ -26,3 +26,4 @@ venv/
 *.tmp
 
 /wireless-auth/gateway_auth_backup.py
+/blockchain-data/
