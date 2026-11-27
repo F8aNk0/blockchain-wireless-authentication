@@ -27,3 +27,4 @@ venv/
 
 /wireless-auth/gateway_auth_backup.py
 /blockchain-data/
+/clab-blockchain-auth/
