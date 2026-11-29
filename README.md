@@ -1,272 +1,204 @@
-# Secure IoT Framework with Blockchain
 
-## Overview
+# Blockchain-Based Wireless Authentication and Access Control Using Containerlab
 
-The **Secure IoT Framework with Blockchain** project demonstrates the use of Ethereum smart contracts to improve IoT security through decentralized device authentication, authorization, communication control, data integrity verification, and immutable audit logging.
+**Author:** Waseem Ahmad  
+**Student ID:** 12326183  
+**University:** An-Najah National University  
+**Course:** Wireless Networks and Security
 
-Developed using **Solidity**, **Remix IDE**, and **Ganache**, the framework establishes trust among IoT devices without relying on a centralized authority. By leveraging blockchain technology, the solution addresses common IoT security challenges such as unauthorized device access, data tampering, and lack of auditability.
+## Project Overview
 
----
+This project extends an existing Ethereum-based IoT security framework by integrating blockchain authorization with cryptographic device authentication and practical network service access control.
 
-## Problem Statement
+The original smart contract is reused as an on-chain device authorization registry. A Python authentication gateway verifies client identities, queries the contract, and dynamically manages Linux iptables rules.
 
-Traditional IoT systems often depend on centralized architectures for authentication, authorization, and data management. These approaches introduce several security challenges:
+The system is implemented and tested using Docker and Containerlab on Ubuntu Linux.
 
-* Single points of failure
-* Unauthorized device access
-* Data integrity issues
-* Limited auditability
-* Trust management challenges
-* Increased attack surface in centralized environments
+> This is an educational wireless-authentication scenario simulated over virtual Ethernet. It is not a real Wi-Fi, IEEE 802.1X, EAP, or RADIUS implementation.
 
-Blockchain technology provides a decentralized and tamper-resistant approach to addressing these security concerns.
+## Original Project and Attribution
 
----
+Original project:
+https://github.com/mhdwasimpm/secure-iot-framework-with-blockchain
 
-## Objectives
+Original author: Muhammed Wasim P M
 
-* Implement blockchain-based device authentication and authorization.
-* Verify IoT data integrity using cryptographic hashing.
-* Control communication between authorized devices.
-* Maintain immutable audit logs of device activities.
-* Demonstrate secure IoT interactions using Ethereum smart contracts.
+Reused component:
+- `contracts/IoTSecurityContract.sol`
 
----
+The original contract provides device authorization functionality. This extension builds the network authentication and access-control system around it.
 
-## Technologies Used
+## My Implemented Extensions
 
-| Category                | Technology   |
-| ----------------------- | ------------ |
-| Blockchain Platform     | Ethereum     |
-| Smart Contract Language | Solidity     |
-| Development Environment | Remix IDE    |
-| Blockchain Simulator    | Ganache      |
-| Cryptographic Hashing   | Keccak-256   |
-| Version Control         | Git & GitHub |
+- Four-node Containerlab topology
+- Python challenge-response authentication gateway
+- Ethereum ECDSA signature verification
+- Blockchain-based authorization queries
+- Dynamic Linux iptables access control
+- 60-second authenticated sessions
+- Automatic on-chain revocation monitoring
+- Replay attack testing
+- Identity spoofing testing
+- Blockchain state persistence and recovery
+- Automated setup and testing scripts
 
----
-
-## Setup & How to Run
-
-### Prerequisites
-- [Ganache](https://trufflesuite.com/ganache/) — local Ethereum blockchain simulator
-- [Remix IDE](https://remix.ethereum.org/) — no installation needed, runs in browser
-
----
-
-### Steps
-
-**1. Start Ganache**
-- Open Ganache → click **Quickstart Ethereum**
-- Note the RPC Server: `HTTP://127.0.0.1:7545`
-- You will see 10 pre-funded test accounts ready to use
-
-**2. Open Remix IDE**
-- Visit [https://remix.ethereum.org](https://remix.ethereum.org) in your browser
-- In the File Explorer → click **Upload**
-- Upload `contracts/IoTSecurityContract.sol` from this repo
-
-**3. Compile the Contract**
-- Go to **Solidity Compiler** tab (left sidebar)
-- Select the compiler version matching the `pragma` line in the contract
-- Click **Compile IoTSecurityContract.sol**
-- Green tick = compiled successfully
-
-**4. Deploy to Ganache**
-- Go to **Deploy & Run Transactions** tab
-- Change Environment to **Web3 Provider**
-- Enter Ganache RPC URL: `http://127.0.0.1:7545`
-- Select a test account from the dropdown
-- Click **Deploy**
-
-**5. Test the Contract Functions**
-- Expand the deployed contract panel in Remix
-- Test each function:
-  - `authorizeDevice()` — register a trusted IoT device
-  - `revokeDevice()` — remove device authorization
-  - `verifyDataIntegrity()` — check hash of device data
-  - `allowCommunication()` — set device communication permissions
-  - `logActivity()` — record device action on blockchain
-- Check **Ganache → Transactions tab** to see each call recorded
-
----
-
-## Repository Structure
+## System Architecture
 
 ```text
-secure-iot-framework-blockchain/
-│
-├── README.md
-├── LICENSE
-│
-├── contracts/
-│   └── IoTSecurityContract.sol
-│
-├── docs/
-│   ├── Secure_IoT_Framework_Report.pdf
-│   └── Research_Paper.pdf
-│
-├── architecture/
-│   ├── admin_panel_interaction.png
-│   └── iot_device_interaction.png
-│
-├── screenshots/
-│   ├── remix_deployment.png
-│   ├── device_authorization.png
-│   └── ganache_transactions.png
-│
-└── results/
-    └── transaction_logs.md
+ Device 1 (Authorized)          Device 2 (Unauthorized)
+      10.10.1.2                       10.10.2.2
+          |                               |
+          |                               |
+      eth1|                               |eth2
+          +------ Authentication Gateway --+
+                        |
+                   10.10.3.1
+                        |
+                        | eth3
+                        |
+               Blockchain Node
+                  10.10.3.2
+                 Anvil :8545
 ```
 
----
+The gateway exposes:
 
-## Architecture Diagrams
+- TCP 8080: Authentication API
+- TCP 9090: Protected HTTP service
 
-### Admin Panel Interaction
+## Technologies
 
-This workflow illustrates how an administrator manages IoT devices through the smart contract by authorizing devices, controlling communication permissions, and recording device activities on the blockchain.
+| Component | Technology |
+|---|---|
+| Host operating system | Ubuntu Linux |
+| Container runtime | Docker |
+| Network emulation | Containerlab |
+| Smart contract language | Solidity 0.8.24 |
+| Local blockchain | Anvil |
+| Blockchain tools | Foundry (forge, cast) |
+| Gateway | Python 3.12 |
+| Signature verification | eth-account |
+| Network enforcement | Linux iptables |
+| Version control | Git and GitHub |
 
-<img width="1299" height="358" alt="admin_panel_interaction" src="https://github.com/user-attachments/assets/5ffd979e-1100-488b-b1c3-24d303c9ec9a" />
+## Authentication and Authorization Workflow
 
-### IoT Device Interaction
+1. The client sends its Ethereum address to the gateway.
+2. The gateway creates a random, single-use challenge.
+3. The client signs the challenge using its private key.
+4. The gateway verifies the signature using `Account.recover_message()`.
+5. The gateway queries `isDeviceAuthorized(address)` through Ethereum JSON-RPC.
+6. An authorized client receives temporary access to TCP port 9090.
+7. Access is removed after session expiration or blockchain authorization revocation.
 
-This workflow demonstrates how IoT devices interact with the blockchain framework to request authorization, verify data integrity, and communicate securely with authorized devices.
+Authentication proves control of the corresponding private key.
 
-<img width="1132" height="354" alt="iot_device_interaction" src="https://github.com/user-attachments/assets/4f02cfb3-4cd5-4b14-be95-da4a184533d8" />
+Authorization determines whether the authenticated address is permitted by the smart contract.
 
+## Test Results
 
----
+| Test | Observed Result |
+|---|---|
+| Authorized Device 1 | GRANTED |
+| Unauthorized Device 2 | DENIED |
+| Replay Attack | Rejected, HTTP 403 |
+| Identity Spoofing | Rejected, HTTP 403 |
+| Session Expiration | Temporary access revoked |
+| Blockchain Revocation | Firewall rule removed |
+| Management IP Check | Tested connection rejected |
+| Anvil State Recovery | Contract and authorization state restored |
 
-## Project Demonstration
+These are functional test results from an isolated laboratory environment, not a formal security audit.
 
-### Smart Contract Deployment
+## How to Run
 
-The smart contract was developed, compiled, and deployed using Remix IDE. The deployment interface provides access to implemented security functions, including authorization, communication control, data integrity verification, and audit logging.
+### Requirements
 
-<img width="1903" height="972" alt="communication_control" src="https://github.com/user-attachments/assets/8d50c9c2-cc94-4d7b-9a35-5dda8bdfa4c4" />
+- Ubuntu Linux
+- Docker
+- Containerlab
+- Access to the required Docker images
 
-### Device Authorization
+### Existing Configured Lab
 
-This screenshot shows successful execution of the `authorizeDevice()` function, demonstrating blockchain-based device authorization and access control.
+Navigate to:
 
-<img width="1908" height="963" alt="device_authorization" src="https://github.com/user-attachments/assets/77a0d2f4-593e-4da1-aeec-036a402616eb" />
- 
-### Ganache Transaction Validation
+```bash
+cd wireless-auth
+```
 
-Ganache was used as a local Ethereum blockchain environment to validate smart contract deployment and transaction execution. The transaction history confirms successful blockchain interactions during testing.
+Check the environment:
 
-<img width="1907" height="1016" alt="ganache_transactions" src="https://github.com/user-attachments/assets/b255758c-673b-4ce7-8d7e-f6649ef61744" />
+```bash
+./setup.sh
+```
 
+Run the automated test suite:
 
----
+```bash
+./test.sh
+```
 
-## Key Features
+Inspect the authentication gateway:
 
-### Device Authentication and Authorization
+```bash
+sudo docker logs --tail 30 wireless-auth-gateway
+```
 
-* Register and manage trusted IoT devices.
-* Restrict network participation to authorized devices.
-* Support device authorization and deauthorization.
+Inspect the firewall:
 
-### Data Integrity Verification
+```bash
+sudo docker exec wireless-auth-gateway \
+  iptables -L WIRELESS_AUTH -n --line-numbers
+```
 
-* Store cryptographic hashes using Keccak-256.
-* Verify authenticity of device-generated data.
-* Detect unauthorized modifications.
+**Important:** A fresh installation also requires creating local device wallets, deploying the contract, and authorizing the intended test device. Existing lab state and wallet files are not included in this repository.
 
-### Communication Permission Control
+## Project Files
 
-* Define communication permissions between devices.
-* Prevent unauthorized device interactions.
-* Enforce trust relationships using smart contracts.
+```text
+contracts/
+  IoTSecurityContract.sol
 
-### Immutable Audit Logging
+wireless-auth/
+  gateway_auth.py
+  device_client.py
+  replay_test.py
+  spoof_test.py
+  setup.sh
+  test.sh
+  Dockerfile
 
-* Record device activities as blockchain events.
-* Provide tamper-resistant audit records.
-* Improve accountability and traceability.
+blockchain.clab.yml
+foundry.toml
+README.md
+LICENSE
+```
 
----
+Additional local scripts may be present for startup and state recovery.
 
-## Security Controls Implemented
+## Security Limitations
 
-| Security Control       | Implementation                                |
-| ---------------------- | --------------------------------------------- |
-| Authentication         | Blockchain-based device identity verification |
-| Authorization          | Owner-controlled device access management     |
-| Integrity Protection   | Keccak-256 hash verification                  |
-| Communication Security | Permission-based communication control        |
-| Auditability           | Immutable blockchain event logging            |
-| Decentralized Trust    | Removal of centralized trust dependency       |
+- Network links are virtual Ethernet, not real Wi-Fi.
+- Client-to-gateway HTTP traffic is not protected by TLS.
+- The gateway enforces access using source IP and ingress interface.
+- Only one local Anvil node is used.
+- The deployment does not demonstrate production blockchain consensus.
+- The shared Docker management network requires stronger isolation for production use.
+- The original smart contract has not undergone a formal security audit.
 
----
+## Future Work
 
-## MITRE ATT&CK Mapping
+- Integrate IEEE 802.1X and FreeRADIUS.
+- Add TLS or mutual TLS.
+- Strengthen session-to-device binding.
+- Evaluate multiple blockchain nodes.
+- Perform more extensive security and performance testing.
 
-Although this project focuses on preventive controls rather than active threat detection, the implemented security mechanisms help mitigate techniques associated with unauthorized access and data manipulation.
+## License and Credits
 
-| MITRE ATT&CK Technique | Description             |
-| ---------------------- | ----------------------- |
-| T1078                  | Valid Accounts          |
-| T1098                  | Account Manipulation    |
-| T1557                  | Adversary-in-the-Middle |
-| T1565                  | Data Manipulation       |
-| T1485                  | Data Destruction        |
+This project builds upon the original Secure IoT Framework with Blockchain.
 
----
+Original author: Muhammed Wasim P M.
 
-## Results
-
-The framework successfully demonstrated:
-
-* Blockchain-based device authorization
-* Secure communication control
-* Data integrity verification
-* Smart contract deployment and execution
-* Blockchain transaction validation using Ganache
-* Immutable event-based activity logging
-
-The project validated the feasibility of integrating blockchain technology into IoT environments to improve trust, transparency, and security.
-
----
-
-## Skills Demonstrated
-
-* Blockchain Security
-* Smart Contract Development
-* Solidity Programming
-* Ethereum Development
-* Access Control Implementation
-* Data Integrity Verification
-* Cryptographic Hashing
-* Security Architecture Design
-* Audit Logging
-* Secure Communication Controls
-* Blockchain Testing and Validation
-
----
-
-## Project Outcomes
-
-Through the successful implementation and testing of this framework, the following objectives were achieved:
-
-* Secure device authorization using Ethereum smart contracts.
-* Blockchain-based integrity verification using cryptographic hashing.
-* Controlled communication between authorized IoT devices.
-* Immutable audit logging through blockchain events.
-* Smart contract deployment and validation using Remix IDE.
-* Blockchain transaction verification using Ganache.
-* Demonstration of decentralized trust management for IoT environments.
-* Practical implementation of blockchain security concepts within an IoT use case.
-
----
-
-## Author
-
-**Muhammed Wasim P M**
-
-* B.Tech Computer Science Engineering (Cybersecurity)
-* Associate of ISC2 (CISSP Passed)
-* Cybersecurity Graduate
-* Focus Areas: SOC Operations, Threat Detection, Incident Response, SIEM, SOAR, and Security Engineering
+The original license and attribution are preserved.
